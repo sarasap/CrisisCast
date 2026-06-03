@@ -1,22 +1,22 @@
 # CrisisCast 
-> 🆘 Real-time crisis detection from social signals using scalable big data pipelines and AI.
+> Real-time crisis detection from social signals using scalable big data pipelines and AI.
 
-> **Note:** For a more detailed analysis and screenshots, see the [Project Report](https://drive.google.com/file/d/1zY9Wx9fpCw1JWgF0teYs5nffHP10hglJ/view).
+> **Note:** For a more detailed analysis and screenshots, see the [Project Report](https://drive.google.com/file/d/1e8hVW2RCZ3PMseSPltBgupdgqouOCCuj/view).
 
 **CrisisCast** is a fault-tolerant, real-time social signal decoder for emergencies. It ingests, processes, classifies, and visualizes crisis-related content from multiple digital platforms, transforming raw social media and news feeds into actionable intelligence for emergency responders and decision-makers.
 
 ---
 
-## 📑 Table of Contents
+##  Table of Contents
 
-1. 🚀 [Features](#features)  
-2. 🏗️ [Architecture](#architecture)  
-3. 🛠️ [Tech Stack](#tech-stack)  
-4. 📋 [Prerequisites](#prerequisites)  
-5. ⚙️ [Usage](#usage)  
-6. 📁 [Project Structure](#project-structure)  
-7. ✨ [Future Enhancements](#future-enhancements)  
-8. 👥 [Contributors](#contributors)  
+1.  [Features](#features)  
+2.  [Architecture](#architecture)  
+3.  [Tech Stack](#tech-stack)  
+4.  [Prerequisites](#prerequisites)  
+5.  [Usage](#usage)  
+6.  [Project Structure](#project-structure)  
+7.  [Future Enhancements](#future-enhancements)  
+8.  [Contributors](#contributors)  
 
 ---
 

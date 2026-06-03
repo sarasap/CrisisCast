@@ -39,7 +39,7 @@ def stream_news():
                     raise feed.bozo_exception or Exception("feedparser bozo error")
                 break
             except Exception as e:
-                print(f"⚠️ Fetch/parse error: {e}; retrying in {backoff}s…")
+                print(f"Fetch/parse error: {e}; retrying in {backoff}s…")
                 time.sleep(backoff)
                 backoff = min(backoff * 2, 60)
         # --- end resilient fetch ---
@@ -71,7 +71,7 @@ def stream_news():
                 "source":    "Google News RSS",
             }
 
-            print(f"\n📌 {data['title']}")
+            print(f"\n{data['title']}")
             print(data)
 
             producer.send("google_news_posts", data)
@@ -83,5 +83,5 @@ if __name__ == "__main__":
     try:
         stream_news()
     except KeyboardInterrupt:
-        print("\n🛑 Stream stopped by user")
+        print("\nStream stopped by user")
 '''

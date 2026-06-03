@@ -39,7 +39,7 @@ def stream_bluesky_feeds():
     # Only apply this filter to the What's Hot feed:
     allowed_topics = {"t-news"}
 
-    print("🚀 Streaming Bluesky feeds (What’s Hot + Verified News)…")
+    print("Streaming Bluesky feeds (What’s Hot + Verified News)…")
     while True:
         for feed_name, feed_uri in feed_streams.items():
             params = {"feed": feed_uri, "limit": 50}
@@ -54,22 +54,22 @@ def stream_bluesky_feeds():
                     resp = client.app.bsky.feed.get_feed(params)
                     break
                 except BadRequestError:
-                    print(f"⚠️ 400 InvalidRequest on '{feed_name}'; resetting cursor.")
+                    print(f"400 InvalidRequest on '{feed_name}'; resetting cursor.")
                     cursors[feed_name] = None
                     break
                 except RequestException as e:
                     code = e.response.status_code if e.response else None
                     if code in (500,503) or getattr(e, "error","") == "NotEnoughResources":
-                        print(f"⚠️ Server {code} on '{feed_name}'; backing off {backoff}s…")
+                        print(f" Server {code} on '{feed_name}'; backing off {backoff}s…")
                         time.sleep(backoff)
                         backoff = min(backoff * 2, 60)
                         continue
-                    print(f"⚠️ RequestException on '{feed_name}': {e}; backing off {backoff}s")
+                    print(f"RequestException on '{feed_name}': {e}; backing off {backoff}s")
                     time.sleep(backoff)
                     backoff = min(backoff * 2, 60)
                     continue
                 except Exception as e:
-                    print(f"⚠️ Unexpected error on '{feed_name}': {e}; backing off {backoff}s")
+                    print(f" Unexpected error on '{feed_name}': {e}; backing off {backoff}s")
                     time.sleep(backoff)
                     backoff = min(backoff * 2, 60)
                     continue
@@ -118,13 +118,13 @@ def stream_bluesky_feeds():
                     }
 
                     # Re-added your original prints:
-                    print(f"\n📌 {data['title']}")
+                    print(f"\n {data['title']}")
                     print(data)
 
                     producer.send("bluesky_posts", data)
 
                 except Exception as e:
-                    print(f"⚠️ Error processing {feed_name} item {uri}: {e}")
+                    print(f" Error processing {feed_name} item {uri}: {e}")
 
         time.sleep(POLL_INTERVAL)
 
@@ -133,9 +133,9 @@ if __name__ == "__main__":
     try:
         stream_bluesky_feeds()
     except KeyboardInterrupt:
-        print("\n🛑 Stream stopped by user.")
+        print("\nStream stopped by user.")
     except Exception as e:
-        print(f"⚠️ Fatal error: {e}; restarting in 5s…")
+        print(f"Fatal error: {e}; restarting in 5s…")
         time.sleep(5)
         stream_bluesky_feeds()
 '''
