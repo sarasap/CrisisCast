@@ -26,6 +26,7 @@
 - **Scalable Streaming**: Built on Apache Kafka (three-broker cluster) and Spark Structured Streaming for high-throughput, fault-tolerant data pipelines.  
 - **AI-powered Classification**: FLAN-T5-base model hosted via FastAPI to classify posts into 13 crisis categories.  
 - **Semantic Search**: Embeds text with SentenceTransformer (all-MiniLM-L6-v2) and stores vectors in Qdrant for low-latency, metadata-filtered similarity search.  
+- **RAG Summarization**: Retrieves the top matching posts for a search query and generates a single grounded summary across them via the Gemini API.  
 - **Interactive Dashboard**: Real-time visualizations (live feed, time-series, heatmaps, semantic search) built with Plotly Dash.  
 - **Resilience & Monitoring**: Exponential backoff, Kafka replication, Spark checkpointing, memory monitoring, and Docker-based containerization.
 
@@ -44,6 +45,7 @@
    - **Qdrant**: Vector database for similarity search with metadata filtering.  
 4. **Visualization Layer** (`dashboard/`):  
    - Plotly Dash app retrieves data from MongoDB and Qdrant, rendering live feeds, trend charts, and semantic search results.  
+   - For semantic search, the titles of the retrieved results are passed to the Gemini API, which generates a single 2-3 sentence summary grounded across all of them (a RAG pattern), shown alongside the individual results.
 
 ---
 
@@ -54,6 +56,7 @@
 - **FastAPI** + **HuggingFace Transformers** (FLAN-T5) – Classification API  
 - **SentenceTransformers** – Text embedding  
 - **Qdrant** – Vector similarity search  
+- **Google Gemini API** – RAG-style summarization of semantic search results  
 - **MongoDB** – NoSQL time-series storage  
 - **Plotly Dash** – Interactive web dashboard  
 - **Docker & Docker Compose** – Container orchestration  
@@ -76,7 +79,7 @@
 
 - **Live Feed**: Displays the latest 20 posts (auto-refresh every 10 s).  
 - **Trend Analysis**: Time-series charts of crisis mentions over selectable windows (6, 12, 24 h).  
-- **Semantic Search**: Enter a free-text query to surface similar crisis posts via vector search.  
+- **Semantic Search**: Enter a free-text query to surface similar crisis posts via vector search, along with an AI-generated summary across the top matches.  
 - **Filtering**: By source, crisis category, and time window.  
 
 ---

@@ -11,6 +11,8 @@ from pymongo import MongoClient
 from plotly.colors import qualitative
 from qdrant_client import QdrantClient
 from sentence_transformers import SentenceTransformer
+from google import genai
+from google.genai import types
 
 # Load env vars
 load_dotenv("config/.env")
@@ -20,6 +22,33 @@ mongo = MongoClient(os.getenv("MONGODB_STRING", "mongodb://localhost:27017/"))["
 qdrant = QdrantClient(host="127.0.0.1", port=6333)
 embed_model = SentenceTransformer("all-MiniLM-L6-v2")
 QCOL = "post_vectors"
+
+# Gemini setup
+gemini_client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+GEMINI_MODEL = "gemini-2.0-flash"
+
+SUMMARY_SYSTEM_PROMPT = (
+    "You are a crisis news summarizer. Summarize the given crisis-related headlines "
+    "into 2-3 plain-prose sentences. Stay strictly factual based only on the headlines "
+    "provided - do not invent locations, casualty figures, causes, or other details that "
+    "aren't stated. If the headlines describe multiple unrelated events, say so explicitly "
+    "rather than forcing them into one narrative. If two or more headlines contradict each "
+    "other on the same point, omit that point entirely rather than guessing which is correct. "
+    "Do not use markdown formatting."
+)
+
+def summarize_titles(titles):
+    joined = "\n".join(f"- {t}" for t in titles)
+    try:
+        resp = gemini_client.models.generate_content(
+            model=GEMINI_MODEL,
+            contents=joined,
+            config=types.GenerateContentConfig(system_instruction=SUMMARY_SYSTEM_PROMPT)
+        )
+        return resp.text.strip()
+    except Exception as e:
+        print(f"Gemini summarization error: {e}")
+        return "Summary unavailable."
 
 # Icon and color mappings
 CRISIS_ICONS = {
@@ -330,7 +359,7 @@ app.layout = dbc.Container([
             dbc.Row([
                 dbc.Col([
                     html.H2("🔍 Search Crisis Info"),
-                    dcc.Input(id="search-input", placeholder="Type a query...", type="text", style={"width": "100%"}),
+                    dcc.Input(id="search-input", placeholder="Type a query...", type="text", style={"width": "100%"}, debounce=True),
                     html.Div(id="search-results", className="mt-3")
                 ], width=12)
             ], className="mt-4")
@@ -389,9 +418,19 @@ def run_search(q):
         if title not in seen_titles and title:
             seen_titles.add(title)
             unique_hits.append(hit)
-            if len(unique_hits) >= 5:
+            if len(unique_hits) >= 7:
                 break
     results = []
+    if unique_hits:
+        titles = [h.payload.get("title", "") for h in unique_hits]
+        rag_summary = summarize_titles(titles)
+        results.append(
+            dbc.Alert([
+                html.H5("🧠 Summary across results"),
+                html.P(rag_summary)
+            ], color="info", className="mb-3")
+        )
+
     for i, h in enumerate(unique_hits, 1):
         p = h.payload
         results.append(

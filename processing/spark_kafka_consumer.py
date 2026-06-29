@@ -139,9 +139,12 @@ def write_to_all_outputs(df, epoch_id):
         for rec in records:
             rec["crisis_type"] = "none"
 
-    # Bulk insert into MongoDB
+    crisis_records = [r for r in records if r["crisis_type"] != "none"]
+
+    # Bulk insert into MongoDB (skip non-crisis posts)
     try:
-        db["unified_posts"].insert_many(records)
+        if crisis_records:
+            db["unified_posts"].insert_many(crisis_records)
     except Exception as e:
         print(f"MongoDB bulk insert error: {e}")
 
@@ -153,8 +156,8 @@ def write_to_all_outputs(df, epoch_id):
             print(f"Error initializing embedding model: {e}")
             return
 
-    # Generate embeddings in batch
-    texts = [r.get("title", "").strip() for r in records if r.get("title", "").strip()]
+    # Generate embeddings in batch (skip non-crisis posts)
+    texts = [r.get("title", "").strip() for r in crisis_records if r.get("title", "").strip()]
     try:
         vectors = embedding_model.encode(
             texts,
@@ -168,7 +171,7 @@ def write_to_all_outputs(df, epoch_id):
     # Prepare Qdrant points
     points = []
     vec_idx = 0
-    for rec in records:
+    for rec in crisis_records:
         text = rec.get("title", "").strip()
         if not text or vec_idx >= len(vectors):
             continue

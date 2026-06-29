@@ -23,7 +23,7 @@ def stream_news():
         value_serializer=lambda v: json.dumps(v).encode('utf-8')
     )
 
-    print("🚀 Streaming RSS from", RSS_URL)
+    print(" Streaming RSS from", RSS_URL)
     while True:
         # --- fetch+parse via requests+certifi with back-off ---
         backoff = 1
